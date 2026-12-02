@@ -7,17 +7,20 @@ This tutorial shows basic examples on how to load, handle, and plot the EM-DAT d
 
 ## Load Packages
 
-The appropriate package versions are defined in the renv lock file in the project root directory. Refer to the project README.md file for installation instructions.
-
-After loading the packages, we set a default theme for ggplot2 outputs. This last step is not necessary but ensures consistency accross plots, without the need to specify the use of `theme_minimal()` for each output.
+The appropriate package versions are defined in the `renv.lock` file of the project root directory. Refer to the project README.md file for the installation instructions. After loading the packages, we set a default theme for `ggplot2` outputs. This step is not necessary but ensures consistency accross plots, without the need to specify the use of `theme_minimal()` for each plot recipe.
 
 ```{r message=FALSE}
+# automatic in rstudio or positron
+# renv::activate()
+# renv::restore()
 library(readxl) # read Excel files
 library(dplyr) # data manipulation
 library(tidyr) # data reshaping
 library(ggplot2) # plotting library
 set_theme(theme_minimal())
 ```
+
+>**Note**: As the `scales` package will also be punctually called, it is also part of the environment installation. For example when calling the `scales::label_number()` function, we directly access hte package without loading all of its contents in the R session.
 
 ## Load EM-DAT
 

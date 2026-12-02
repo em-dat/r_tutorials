@@ -3,25 +3,25 @@ title: "EM-DAT R Tutorial 2: Making Maps"
 output: html_document
 ---
 
+If you have followed the [EM-DAT R Tutorial 1](./r_tutorial_1_basic_operations_and_plotting.Rmd) or are already familiar with [`dplyr`](https://dplyr.tidyverse.org/) and [`ggplot2`](https://ggplot2.tidyverse.org/), this second tutorial will show you basic examples on how to make maps with the EM-DAT data using the [`sf`](https://r-spatial.github.io/sf/) R package.
 
-
-If you have followed the [EM-DAT R Tutorial 1](./r_tutorial_1_basic_operations_and_plotting.ipynb) or are already familiar with [`dplyr`](https://dplyr.tidyverse.org/) and [`ggplot2`](https://ggplot2.tidyverse.org/), this second tutorial will show you basic examples on how to make maps with the EM-DAT data using the [`sf`](https://r-spatial.github.io/sf/) R package.
-
-**Note**: This tutorial is also available on the [EM-DAT Documentation Website](https://doc.emdat.be/docs/additional-resources-and-tutorials/).
 
 ## Load Packages
 
-The appropriate package versions are defined in the renv lock file in the project root directory. Refer to the project README.md file for installation instructions.
+The appropriate package versions are defined in the `renv.lock` file of the project root directory. Refer to the project README.md file for the installation instructions. After loading the packages, we set a default theme for `ggplot2` outputs. This step is not necessary but ensures consistency accross plots, without the need to specify the use of `theme_minimal()` for each plot recipe.
 
 After loading the packages, we set a default theme for ggplot2 outputs. This last step is not necessary but ensures consistency accross plots, without the need to specify the use of `theme_minimal()` for each output.
 
 ```{r message=FALSE}
-library(readxl)    # read Excel files
-library(dplyr)     # data manipulation
-library(tidyr)     # data reshaping
-library(sf)        # simple features: spatial vector data
-library(jsonlite)  # parse JSON strings
-library(ggplot2)   # plotting library
+# automatic in rstudio or positron
+# renv::activate()
+# renv::restore()
+library(readxl) # read Excel files
+library(dplyr) # data manipulation
+library(tidyr) # data reshaping
+library(sf) # simple features: spatial vector data
+library(jsonlite) # parse JSON strings
+library(ggplot2) # plotting library
 set_theme(theme_minimal())
 ```
 
