@@ -5,8 +5,6 @@ output: html_document
 
 This tutorial shows basic examples on how to load, handle, and plot the EM-DAT data using the [`dplyr`](https://dplyr.tidyverse.org/) data manipulation package and the [`ggplot2`](https://ggplot2.tidyverse.org/) plotting library, both part of the [tidyverse](https://www.tidyverse.org/).
 
-**Note**: This tutorial is also available on the [EM-DAT Documentation Website](https://doc.emdat.be/docs/additional-resources-and-tutorials/).
-
 ## Load Packages
 
 The appropriate package versions are defined in the renv lock file in the project root directory. Refer to the project README.md file for installation instructions.
@@ -29,11 +27,11 @@ To load EM-DAT:
 - Use the [`read_excel`](https://readxl.tidyverse.org/reference/read_excel.html) function to load and parse the data into a `tibble`, R's modern take on the `data.frame`;
 - Check if the data has been successfully parsed with the [`glimpse`](https://dplyr.tidyverse.org/reference/glimpse.html) function.
 
-**Notes**:
-
-1. We set `guess_max = Inf` so that `read_excel` scans every row before deciding each column's type. By default it only inspects the first 1000 rows, which would mistype the sparsely populated columns at the end of the table.
-2. Another option is to export the `.xlsx` file into a `.csv`, and use the [`read_csv`](https://readr.tidyverse.org/reference/read_delim.html) function from the `readr` package;
-3. If not in the same folder as the R script, replace the filename with the relative path or the full path, e.g., `E:/MyDATa/260430_emdat_archive.xlsx`.
+>**Notes**:
+>
+>1. We set `guess_max = Inf` so that `read_excel` scans every row before deciding each column's type. By default it only inspects the first 1000 rows, which would mistype the sparsely populated columns at the end of the table.
+>2. Another option is to export the `.xlsx` file into a `.csv`, and use the [`read_csv`](https://readr.tidyverse.org/reference/read_delim.html) function from the `readr` package;
+>3. If not in the same folder as the R script, replace the filename with the relative path or the full path, e.g., `E:/MyDATa/260430_emdat_archive.xlsx`.
 
 ```{r}
 # modify file name or path as needed
@@ -47,11 +45,11 @@ glimpse(df)
 
 Let us focus on the EM-DAT earthquakes in Japan from the years 2000 to 2023. We first create a filter for the columns `Disaster Type`, `ISO` and `Start Year`. In this first preview, we only print the columns `Start Year`, `Magnitude`, `Total Deaths`, and `Total Affected` for the  first five entries using the [`head`](https://rdrr.io/r/utils/head.html) function.
 
-**Notes**:
-
-1. Column names containing spaces or special characters must be wrapped in backticks in R, e.g. `` `Start Year` ``.
-2. We use the native pipe operator `|>` to chain operations, passing the result of the left-hand function as the first argument of the next (on the right side of the pipe). Keep in mind that there are [notable differences](https://opensource.posit.co/blog/2023-04-21_base-vs-magrittr-pipe/) between the R native pipe `|>` and other package-provided pipes (from `dplyr` or `magrittr`).
-3. The archive file covers the years 1900 to 2024, so we set an explicit lower bound on `Start Year`. For further details about the columns, we refer to the EM-DAT Documentation page [EM-DAT Public Table](https://doc.emdat.be/docs/data-structure-and-content/emdat-public-table/).
+>**Notes**:
+>
+>1. Column names containing spaces or special characters must be wrapped in backticks in R, e.g. `` `Start Year` ``.
+>2. We use the native pipe operator `|>` to chain operations, passing the result of the left-hand function as the first argument of the next (on the right side of the pipe). Keep in mind that there are [notable differences](https://opensource.posit.co/blog/2023-04-21_base-vs-magrittr-pipe/) between the R native pipe `|>` and other package-provided pipes (from `dplyr` or `magrittr`).
+>3. The archive file covers the years 1900 to 2024, so we set an explicit lower bound on `Start Year`. For further details about the columns, we refer to the EM-DAT Documentation page [EM-DAT Public Table](https://doc.emdat.be/docs/data-structure-and-content/emdat-public-table/).
 
 ```{r}
 eq_jpn <- df |>
@@ -162,7 +160,7 @@ eq_region_year
 
 Next, we apply the [`pivot_wider`](https://tidyr.tidyverse.org/reference/pivot_wider.html) function to restructure the table, spreading the regions across columns, one row per `Start Year`.
 
-**Note**: Unlike many plotting libraries, `ggplot2` expects *long* data, where each row is one observation and grouping variables live in their own columns. The long `eq_region_year` table above is therefore already in the right shape for plotting. We still show the pivot here because the wide layout is convenient for reading the numbers as a table, and for exporting to a spreadsheet.
+>**Note**: Unlike many plotting libraries, `ggplot2` expects *long* data, where each row is one observation and grouping variables live in their own columns. The long `eq_region_year` table above is therefore already in the right shape for plotting. We still show the pivot here because the wide layout is convenient for reading the numbers as a table, and for exporting to a spreadsheet.
 
 ```{r}
 eq_region_year_w <- eq_region_year |>

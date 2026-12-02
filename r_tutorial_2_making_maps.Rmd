@@ -60,7 +60,7 @@ We provide the `dsn` argument, which is either a file name if located in the sam
 
 Since the object contains 168 attribute columns, we only keep the one we are interested in, i.e., `ISO_A3`. The `geometry` column is *sticky*: `sf` keeps it automatically through a `select`, so it does not need to be named.
 
-**Note**: We display `sf` objects with [`print`](https://r-spatial.github.io/sf/reference/print.html) throughout this tutorial. This gives the standard `sf` summary, reporting the number of features, the geometry type, the bounding box, and the coordinate reference system, all of which are worth checking after loading spatial data.
+>**Note**: We display `sf` objects with [`print`](https://r-spatial.github.io/sf/reference/print.html) throughout this tutorial. This gives the standard `sf` summary, reporting the number of features, the geometry type, the bounding box, and the coordinate reference system, all of which are worth checking after loading spatial data.
 
 ```{r}
 gdf <- st_read(
@@ -78,7 +78,7 @@ print(gdf)
 
 Let us merge the two datasets with a full join, using the [`full_join`](https://dplyr.tidyverse.org/reference/mutate-joins.html) function. We prefer a full join to keep the geometries of countries for which EM-DAT has no records.
 
-**Note**: The join keys have different names in the two tables, so we pair them with [`join_by`](https://dplyr.tidyverse.org/reference/join_by.html). Starting the pipe from `gdf` matters: the result keeps the `sf` class, and stays plottable as a map.
+>**Note**: The join keys have different names in the two tables, so we pair them with [`join_by`](https://dplyr.tidyverse.org/reference/join_by.html). Starting the pipe from `ne_adm0` matters: the result keeps the `sf` class, and stays plottable as a map.
 
 ```{r}
 earthquake_counts_with_geom <- gdf |>
@@ -109,7 +109,7 @@ ggplot(earthquake_counts_with_geom) +
 
 We can create a more detailed map using the `GADM Admin Units` column in the [EM-DAT Public Table](https://doc.emdat.be/docs/data-structure-and-content/emdat-public-table/). This column contains the identifiers of administrative units of level 1 or 2 as defined by the [Database of Global Administrative Areas (GADM), version 4.1](https://gadm.org/), for countries impacted by non-biological natural hazards.
 
-**Note**: EM-DAT also carries a legacy `Admin Units` column referring to the Global Administrative Unit Layer (GAUL). GAUL is no longer supported, and new work should use the `GADM Admin Units` column shown here.
+>**Note**: EM-DAT also carries a legacy `Admin Units` column referring to the Global Administrative Unit Layer (GAUL). GAUL is no longer supported, and new work should use the `GADM Admin Units` column shown here.
 
 Similarly to the country map, we need a file containing the GADM geometries. GADM publishes one geopackage per country, so we only download [the Japanese one](https://geodata.ucdavis.edu/gadm/gadm4.1/gpkg/gadm41_JPN.gpkg) (~33 MB), since this tutorial focuses on Japanese earthquake occurrence in EM-DAT.
 
@@ -162,7 +162,7 @@ df_jpn <- df |>
 df_jpn
 ```
 
-**Note**: Some events are not geolocated at a finer administrative level and have a missing (`NA`) value.
+>**Note**: Some events are not geolocated at a finer administrative level and have a missing (`NA`) value.
 
 ### Convert Admin 2 units to Admin 1 units
 
@@ -203,7 +203,7 @@ gadm_to_admin1 <- function(json_str) {
 
 We apply the function to all elements of the `GADM Admin Units` column. Because each event may span several administrative units, the function returns a vector of varying length, which we store in a *list column* using [`lapply`](https://rdrr.io/r/base/lapply.html).
 
-**Note**: A list column holds a whole vector in each cell, so it has no fixed width and cannot be shown as an ordinary table. Below we collapse each list into a single comma-separated string purely for display; `df_jpn` itself keeps the list column, which is what the next step needs.
+>**Note**: A list column holds a whole vector in each cell, so it has no fixed width and cannot be shown as an ordinary table. Below we collapse each list into a single comma-separated string purely for display; `df_jpn` itself keeps the list column, which is what the next step needs.
 
 ```{r}
 df_jpn <- df_jpn |>
@@ -219,7 +219,7 @@ df_jpn |>
 
 This can be done by applying the [`unnest_longer`](https://tidyr.tidyverse.org/reference/unnest_longer.html) function on the new `GID_1` list column. The function adds one row per identifier contained in each list. Then the counting can be performed using the former `count` approach.
 
-**Note**: Events with no administrative unit hold an empty vector and are dropped by `unnest_longer`.
+>**Note**: Events with no administrative unit hold an empty vector and are dropped by `unnest_longer`.
 
 ```{r}
 count_per_adm1 <- df_jpn |>

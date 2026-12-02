@@ -5,7 +5,7 @@ R counterparts of the [EM-DAT Python Tutorials](https://github.com/em-dat/python
 - [EM-DAT R Tutorial 1: Basic Operations and Plotting](./r_tutorial_1_basic_operations_and_plotting.ipynb)
 - [EM-DAT R Tutorial 2: Making Maps](./r_tutorial_2_making_maps.ipynb)
 
-**Note:** Additional resources are available on the [EM-DAT Documentation Website](https://doc.emdat.be/docs/additional-resources-and-tutorials/)
+>**Note:** Additional resources are available on the [EM-DAT Documentation Website](https://doc.emdat.be/docs/additional-resources-and-tutorials/)
 
 ## Setting up
 
@@ -35,9 +35,7 @@ files in a `data/` folder (git-ignored), or adjust the paths in the notebooks.
 | `ne_110m_admin_0_countries/` | Tutorial 2 | [Natural Earth 1:110m Admin 0 – Countries](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/) |
 | `gadm41_JPN.gpkg` | Tutorial 2 | [GADM 4.1 – Japan geopackage](https://geodata.ucdavis.edu/gadm/gadm4.1/gpkg/gadm41_JPN.gpkg) (~33 MB) |
 
-**Note on administrative units:** these tutorials use the `GADM Admin Units` column and
-[GADM 4.1](https://gadm.org/) geometries. The legacy `Admin Units` column refers to GAUL,
-which is no longer supported.
+>**Note on administrative units:** these tutorials use the `GADM Admin Units` column and [GADM 4.1](https://gadm.org/) geometries. The legacy `Admin Units` column refers to GAUL, which is no longer supported.
 
 ## Generating the reports
 
