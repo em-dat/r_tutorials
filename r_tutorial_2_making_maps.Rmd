@@ -29,7 +29,7 @@ set_theme(theme_minimal())
 
 To create a world map, we need the EM-DAT data and a shapefile containing the country geometries.
 
-**EM-DAT**: We download and load the EM-DAT data using `readxl`. As in Tutorial 1, we use the [EM-DAT Archive published on Dataverse](https://doi.org/10.14428/DVN/I0LTPH).
+**EM-DAT**: We download and load the EM-DAT data using `readxl`. As in Tutorial 1, we use the [EM-DAT Archive published](https://doi.org/10.14428/DVN/I0LTPH), hosted on the UCLouvain Dataverse.
 
 **Country Shapefile**: We download a country shapefile from [Natural Earth Data](https://www.naturalearthdata.com/). For a world map, we download the low resolution [1:110m Admin 0 - Countries](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/) and unzip it.
 
@@ -41,15 +41,15 @@ Let us load EM-DAT and filter it to make a global map of Earthquake disasters be
 # modify file name or path as needed
 df <- read_excel("data/260430_emdat_archive.xlsx", guess_max = Inf)
 
-earthquake_counts <- df |>
+eq_cnt <- df |>
   filter(
     `Disaster Type` == "Earthquake",
     `Start Year` >= 2000,
     `Start Year` <= 2023
   ) |>
-  count(ISO, name = "EarthquakeCount")
+  count(ISO, name = "Earthquake Count")
 
-earthquake_counts
+eq_cnt
 ```
 
 ### Load the Country Shapefile
@@ -63,16 +63,17 @@ Since the object contains 168 attribute columns, we only keep the one we are int
 >**Note**: We display `sf` objects with [`print`](https://r-spatial.github.io/sf/reference/print.html) throughout this tutorial. This gives the standard `sf` summary, reporting the number of features, the geometry type, the bounding box, and the coordinate reference system, all of which are worth checking after loading spatial data.
 
 ```{r}
-gdf <- st_read(
-  "data/ne_110m_admin_0_countries/ne_110m_admin_0_countries.shp",  # <-- Change path if necessary
+ne_adm0 <- st_read(
+  "data/ne_110m_admin_0_countries/ne_110m_admin_0_countries.shp", # <-- Change path if necessary
   quiet = TRUE
 )
 
-gdf <- gdf |> select(ISO_A3)
-print(gdf)
+ne_adm0 <- ne_adm0 |> select(ISO_A3)
+print(ne_adm0)
 ```
 
-**Important Notice**: Above, some geometries do not have a valid ISO code and are coded `-99` instead. Below, you will see that some ISO in EM-DAT are not matched with a geometry. Beyond this basic tutorial, we advise to carefully evaluate these correspondences and non-correspondences between ISO codes and to read the [EM-DAT Documentation about ISO codes](https://doc.emdat.be/docs/data-structure-and-content/spatial-information/).
+>**Important**: Above, some geometries do not have a valid ISO code and are coded `-99` instead. Below, you will see that some ISO in EM-DAT are not matched with a geometry. Beyond this basic tutorial, we advise to carefully evaluate these correspondences and non-correspondences between ISO codes and to read the [EM-DAT Documentation about ISO codes and Spatial Information in general](https://doc.emdat.be/docs/data-structure-and-content/spatial-information/).
+
 
 ### Join the Two Datasets
 
@@ -81,29 +82,42 @@ Let us merge the two datasets with a full join, using the [`full_join`](https://
 >**Note**: The join keys have different names in the two tables, so we pair them with [`join_by`](https://dplyr.tidyverse.org/reference/join_by.html). Starting the pipe from `ne_adm0` matters: the result keeps the `sf` class, and stays plottable as a map.
 
 ```{r}
-earthquake_counts_with_geom <- gdf |>
-  full_join(earthquake_counts, by = join_by(ISO_A3 == ISO))
+eq_ctn_w_geom <- ne_adm0 |>
+  full_join(eq_cnt, by = join_by(ISO_A3 == ISO))
 
-print(earthquake_counts_with_geom)
+print(eq_ctn_w_geom)
 ```
 
 ### Make the Map
 
 To make the map, we use `ggplot2` together with the [`geom_sf`](https://ggplot2.tidyverse.org/reference/ggsf.html) layer, which understands the geometry column of an `sf` object and picks a sensible map projection automatically.
 
-We map the `EarthquakeCount` column to the `fill` aesthetic, and use [`scale_fill_distiller`](https://ggplot2.tidyverse.org/reference/scale_brewer.html) to apply a sequential `Reds` colour palette. Countries without records are drawn in light grey via the `na.value` argument.
+We map the `Earthquake Count` column to the `fill` aesthetic, and use [`scale_fill_distiller`](https://ggplot2.tidyverse.org/reference/scale_brewer.html) to apply a sequential `Reds` colour palette. Countries without records are drawn in grey via the `na.value` argument.
 
 ```{r}
-ggplot(earthquake_counts_with_geom) +
-  geom_sf(aes(fill = EarthquakeCount), colour = "white", linewidth = 0.1) +
+ggplot(eq_ctn_w_geom) +
+  geom_sf(aes(fill = `Earthquake Count`), colour = "white", linewidth = 0.1) +
+  coord_sf(crs = 'EPSG:8857') + # Equal Earth (Greewnich) projection
   scale_fill_distiller(
     palette = "Reds",
     direction = 1,
-    na.value = "lightgrey",
-    name = "Nb of EM-DAT\nEarthquake"
+    na.value = "grey",
+    name = "Nb. of Events"
   ) +
-  labs(x = "Lon.", y = "Lat.")
+  labs(
+    title = "Earthquake Occurrence per Country (2000-2023)",
+    x = "Longitude",
+    y = "Latitude",
+    caption = "Sources: EM-DAT, Natural Earth.\nCRS: WGS 84 / Equal Earth Greenwich (EPSG:8857)"
+  )
 ```
+
+Additonnaly, we
+
+- Apply a coordinate system projection ([EPSG:8857](https://epsg.io/8857)) retaining the relative sizes of areas using [`coord_sf`](https://ggplot2.tidyverse.org/reference/ggsf.html).
+- Set various text labels (title, caption, axis title) using [`labs()`](https://ggplot2.tidyverse.org/reference/labs.html).
+
+>**Note**: `ggplot2` uses the palettes from the [`RColorBrewer`](https://cran.r-project.org/web/packages/RColorBrewer/refman/RColorBrewer.html) package. Call `RColorBrewer::display.brewer.all()` in the R console to see the available palettes.
 
 ## Creating a Map at Admin Level 1
 
@@ -144,7 +158,7 @@ if (any(duplicated(gadm_adm2$GID_2))) {
 }
 
 # applying the GID_2 value as name for each corresponding value of GID_1
-gid_2to1 <- with(gadm_adm2, setNames(GID_1,GID_2))
+gid_2to1 <- with(gadm_adm2, setNames(GID_1, GID_2))
 ```
 
 ### Filter EM-DAT Data
@@ -174,7 +188,6 @@ Yet, it is still preferable to avoid string manipulation and rely on relational 
 
 ```{r}
 #' Convert a GADM Admin Units JSON string to administrative level 1 identifiers.
-#'
 #' @param json_str A JSON string representing administrative areas, or NA.
 #' @return A character vector of unique GADM level 1 (GID_1) identifiers.
 gadm_to_admin1 <- function(json_str) {
@@ -182,26 +195,31 @@ gadm_to_admin1 <- function(json_str) {
     return(character(0))
   }
   entries <- fromJSON(json_str, simplifyVector = FALSE)
-  ids <- vapply(entries, function(entry) {
-    if (!is.null(entry$gid_1)) {
-      return(entry$gid_1)
-    } else if (!is.null(entry$gid_2)) {
-      # dictionary lookup from the GID_2
-      gid_1 <- gid_2to1[entry$gid_2]
-      if (!is.na(gid_1)) {
-        return(gid_1)
+  ids <- vapply(
+    entries,
+    function(entry) {
+      if (!is.null(entry$gid_1)) {
+        return(entry$gid_1)
+      } else if (!is.null(entry$gid_2)) {
+        # dictionary lookup from the GID_2
+        gid_1 <- gid_2to1[entry$gid_2]
+        if (!is.na(gid_1)) {
+          return(gid_1)
+        }
       }
-    }
-    # fail if nothing was returned
-    stop(
-      "Administrative code is missing from the provided data or could not be matched against referential."
-    )
-  }, character(1))
+      # fail if nothing was returned
+      stop(
+        "Administrative code is missing from the provided data or could not be matched against referential."
+      )
+    },
+    character(1)
+  )
+  # we remove duplicates from the collection
   return(unique(ids))
 }
 ```
 
-We apply the function to all elements of the `GADM Admin Units` column. Because each event may span several administrative units, the function returns a vector of varying length, which we store in a *list column* using [`lapply`](https://rdrr.io/r/base/lapply.html).
+We apply the function to all elements of the `GADM Admin Units` column. Because each event may span several administrative units, the function returns a vector of varying length, which we store in a *list column* using [`lapply`](https://rdrr.io/r/base/lapply.html). At the end, we remove the duplicated values with the R-base `unique` function. These are possible because of multiple admin 2 units sharing the same admin 1 parent. Without this step, our counts would be invalid and thus misrepresent how many events might have impacted a given administrative unit.
 
 >**Note**: A list column holds a whole vector in each cell, so it has no fixed width and cannot be shown as an ordinary table. Below we collapse each list into a single comma-separated string purely for display; `df_jpn` itself keeps the list column, which is what the next step needs.
 
@@ -224,9 +242,17 @@ This can be done by applying the [`unnest_longer`](https://tidyr.tidyverse.org/r
 ```{r}
 count_per_adm1 <- df_jpn |>
   unnest_longer(GID_1) |>
-  count(GID_1, name = "EQ Count")
+  count(GID_1, name = "Earthquake Count")
 
 head(count_per_adm1)
+```
+
+### Reprojecting Japan Admin 1 Units
+
+In the previous case, applied a projection onto our geometries using the `coord_sf`, in the `ggplot2` call. We can also apply the reprojection to our geometries to keep it accross multiple plots without the need to reapply for each map. For Japan, an appropriate choice would be [WGS 84 / UTM zone 54N (EPSG:32654)](https://epsg.io/32654).
+
+```{r}
+reproj_gadm_adm1 <- st_transform(gadm_adm1, 'EPSG:32654')
 ```
 
 ### Join the Two Datasets
@@ -234,7 +260,7 @@ head(count_per_adm1)
 Again, we can use a join to bring the two datasets together, here on the shared `GID_1` column. We use a [`left_join`](https://dplyr.tidyverse.org/reference/mutate-joins.html) starting from the geometries, so that every prefecture is kept on the map, including those never affected.
 
 ```{r}
-gdf_jpn_adm1_merged <- gadm_adm1 |>
+gdf_jpn_adm1_merged <- reproj_gadm_adm1 |>
   left_join(count_per_adm1, by = "GID_1")
 
 print(gdf_jpn_adm1_merged)
@@ -244,14 +270,19 @@ print(gdf_jpn_adm1_merged)
 
 ```{r}
 ggplot(gdf_jpn_adm1_merged) +
-  geom_sf(aes(fill = `EQ Count`), linewidth = 0.1) +
+  geom_sf(aes(fill = `Earthquake Count`), linewidth = 0.1) +
   scale_fill_distiller(
-    palette = "YlOrRd",
+    palette = "YlOrRd", # alternative palette see: RColorBrewer::display.brewer.all()
     direction = 1,
-    na.value = "white",
-    name = "Earthquake Count\nin EM-DAT"
+    na.value = "grey",
+    name = "Nb. of Events",
   ) +
-  labs(x = "Longitude", y = "Latitude")
+  labs(
+    title = "Earthquake Occurrence per Prefecture (Japan, 2000-2023)",
+    x = "Longitude",
+    y = "Latitude",
+    caption = "Sources: EM-DAT, GADM.\nCRS: WGS 84 / UTM zone 54N (EPSG:32654)"
+  )
 ```
 
 We have just covered the basics on how to join the EM-DAT data with an [`sf`](https://r-spatial.github.io/sf/) spatial object to make maps. To delve further into your analyses, we encourage you to continue your learning of [`sf`](https://r-spatial.github.io/sf/) and [`ggplot2`](https://ggplot2.tidyverse.org/), or, in particular, [`tmap`](https://r-tmap.github.io/tmap/) for more advanced map customization, with the many resources available online. The book [Geocomputation with R](https://r.geocompx.org/) is a good place to start.
