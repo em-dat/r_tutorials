@@ -1,9 +1,7 @@
 ---
-title: EM-DAT R Tutorial 1
+title: "EM-DAT R Tutorial 1: Basic Operations and Plotting"
 output: html_document
 ---
-
-# Basic Operations and Plotting
 
 This tutorial shows basic examples on how to load, handle, and plot the EM-DAT data using the [`dplyr`](https://dplyr.tidyverse.org/) data manipulation package and the [`ggplot2`](https://ggplot2.tidyverse.org/) plotting library, both part of the [tidyverse](https://www.tidyverse.org/).
 

@@ -1,9 +1,9 @@
 ---
-title: EM-DAT R Tutorial 2
+title: "EM-DAT R Tutorial 2: Making Maps"
 output: html_document
 ---
 
-# Making Maps
+
 
 If you have followed the [EM-DAT R Tutorial 1](./r_tutorial_1_basic_operations_and_plotting.ipynb) or are already familiar with [`dplyr`](https://dplyr.tidyverse.org/) and [`ggplot2`](https://ggplot2.tidyverse.org/), this second tutorial will show you basic examples on how to make maps with the EM-DAT data using the [`sf`](https://r-spatial.github.io/sf/) R package.
 
