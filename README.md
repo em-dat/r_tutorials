@@ -49,6 +49,11 @@ rmarkdown::render("r_tutorial_2_making_maps.Rmd")
 # pdf rendering
 rmarkdown::render("r_tutorial_1_basic_operations_and_plotting.Rmd", output_format="pdf_document")
 rmarkdown::render("r_tutorial_2_making_maps.Rmd", output_format="pdf_document")
+
+# md_rendering
+rmarkdown::render("r_tutorial_1_basic_operations_and_plotting.Rmd", output_format="md_document", output_dir="preview")
+rmarkdown::render("r_tutorial_2_making_maps.Rmd", output_format="md_document", output_dir="preview")
+
 ```
 
 ## License
