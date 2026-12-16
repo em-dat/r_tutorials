@@ -1,13 +1,11 @@
----
-title: "EM-DAT R Tutorial 1: Basic Operations and Plotting"
-output: html_document
----
+
+# EM-DAT R Tutorial 1: Basic Operations and Plotting
 
 This tutorial shows basic examples on how to load, handle, and plot the EM-DAT data using the [`dplyr`](https://dplyr.tidyverse.org/) data manipulation package and the [`ggplot2`](https://ggplot2.tidyverse.org/) plotting library, both part of the [tidyverse](https://www.tidyverse.org/).
 
 ## Load Packages
 
-The appropriate package versions are defined in the `renv.lock` file of the project root directory. Refer to the project README.md file for the installation instructions. After loading the packages, we set a default theme for `ggplot2` outputs. This step is not necessary but ensures consistency accross plots, without the need to specify the use of `theme_minimal()` for each plot recipe.
+The appropriate package versions are defined in the `renv.lock` file of the project root directory. Refer to the project README.md file for the installation instructions. After loading the packages, we set a default theme for `ggplot2` outputs. This step is not necessary but ensures consistency across plots, without the need to specify the use of `theme_minimal()` for each plot recipe.
 
 ```{r message=FALSE}
 # automatic in rstudio or positron
@@ -39,7 +37,8 @@ To load EM-DAT:
 ```{r}
 # modify file name or path as needed
 df <- read_excel("data/260430_emdat_archive.xlsx", guess_max = Inf)
-glimpse(df)
+glimpse(df, width = 80)
+
 ```
 
 ## Example 1: Japan Earthquake Data

@@ -1,16 +1,15 @@
----
-title: "EM-DAT R Tutorial 2: Making Maps"
-output: html_document
----
+
+
+# EM-DAT R Tutorial 2: Making Maps
 
 If you have followed the [EM-DAT R Tutorial 1](./r_tutorial_1_basic_operations_and_plotting.Rmd) or are already familiar with [`dplyr`](https://dplyr.tidyverse.org/) and [`ggplot2`](https://ggplot2.tidyverse.org/), this second tutorial will show you basic examples on how to make maps with the EM-DAT data using the [`sf`](https://r-spatial.github.io/sf/) R package.
 
 
 ## Load Packages
 
-The appropriate package versions are defined in the `renv.lock` file of the project root directory. Refer to the project README.md file for the installation instructions. After loading the packages, we set a default theme for `ggplot2` outputs. This step is not necessary but ensures consistency accross plots, without the need to specify the use of `theme_minimal()` for each plot recipe.
+The appropriate package versions are defined in the `renv.lock` file of the project root directory. Refer to the project README.md file for the installation instructions. After loading the packages, we set a default theme for `ggplot2` outputs. This step is not necessary but ensures consistency across plots, without the need to specify the use of `theme_minimal()` for each plot recipe.
 
-After loading the packages, we set a default theme for ggplot2 outputs. This last step is not necessary but ensures consistency accross plots, without the need to specify the use of `theme_minimal()` for each output.
+After loading the packages, we set a default theme for ggplot2 outputs. This last step is not necessary but ensures consistency across plots, without the need to specify the use of `theme_minimal()` for each output.
 
 ```{r message=FALSE}
 # automatic in rstudio or positron
@@ -249,7 +248,7 @@ head(count_per_adm1)
 
 ### Reprojecting Japan Admin 1 Units
 
-In the previous case, applied a projection onto our geometries using the `coord_sf`, in the `ggplot2` call. We can also apply the reprojection to our geometries to keep it accross multiple plots without the need to reapply for each map. For Japan, an appropriate choice would be [WGS 84 / UTM zone 54N (EPSG:32654)](https://epsg.io/32654).
+In the previous case, applied a projection onto our geometries using the `coord_sf`, in the `ggplot2` call. We can also apply the reprojection to our geometries to keep it across multiple plots without the need to reapply for each map. For Japan, an appropriate choice would be [WGS 84 / UTM zone 54N (EPSG:32654)](https://epsg.io/32654).
 
 ```{r}
 reproj_gadm_adm1 <- st_transform(gadm_adm1, 'EPSG:32654')
