@@ -210,7 +210,7 @@ are drawn in grey via the `na.value` argument.
         caption = "Sources: EM-DAT, Natural Earth.\nCRS: WGS 84 / Equal Earth Greenwich (EPSG:8857)"
       )
 
-![](/home/watheletva/Projects/github.com/emdat/r_tutorials/preview/r_tutorial_2_making_maps_files/figure-markdown_strict/unnamed-chunk-5-1.png)
+![](r_tutorial_2_making_maps_files/figure-markdown_strict/unnamed-chunk-5-1.png)
 
 Additonnaly, we
 
@@ -504,7 +504,7 @@ map, including those never affected.
         caption = "Sources: EM-DAT, GADM.\nCRS: WGS 84 / UTM zone 54N (EPSG:32654)"
       )
 
-![](/home/watheletva/Projects/github.com/emdat/r_tutorials/preview/r_tutorial_2_making_maps_files/figure-markdown_strict/unnamed-chunk-15-1.png)
+![](r_tutorial_2_making_maps_files/figure-markdown_strict/unnamed-chunk-15-1.png)
 
 We have just covered the basics on how to join the EM-DAT data with an
 [`sf`](https://r-spatial.github.io/sf/) spatial object to make maps. To

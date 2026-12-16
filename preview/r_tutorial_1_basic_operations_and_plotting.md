@@ -189,7 +189,7 @@ year and plot the results.
     ggplot(eq_cnt, aes(x = `Start Year`, y = Count)) +
       geom_col()
 
-![](/home/watheletva/Projects/github.com/emdat/r_tutorials/preview/r_tutorial_1_basic_operations_and_plotting_files/figure-markdown_strict/unnamed-chunk-4-1.png)
+![](r_tutorial_1_basic_operations_and_plotting_files/figure-markdown_strict/unnamed-chunk-4-1.png)
 
 ### Customize Chart
 
@@ -204,7 +204,7 @@ the chart, we add labels for the axis and a plot title.
         title = "EM-DAT Earthquakes in Japan (2000-2023)"
       )
 
-![](/home/watheletva/Projects/github.com/emdat/r_tutorials/preview/r_tutorial_1_basic_operations_and_plotting_files/figure-markdown_strict/unnamed-chunk-5-1.png)
+![](r_tutorial_1_basic_operations_and_plotting_files/figure-markdown_strict/unnamed-chunk-5-1.png)
 
 ## Example 2: Comparing Regions (continents)
 
@@ -286,7 +286,7 @@ Finally, let us make a horizontal bar chart of it.
         title = "EM-DAT Earthquake Deaths by Regions (2000-2023)"
       )
 
-![](/home/watheletva/Projects/github.com/emdat/r_tutorials/preview/r_tutorial_1_basic_operations_and_plotting_files/figure-markdown_strict/unnamed-chunk-8-1.png)
+![](r_tutorial_1_basic_operations_and_plotting_files/figure-markdown_strict/unnamed-chunk-8-1.png)
 
 ## Example 3: Multiple Grouping
 
@@ -357,7 +357,7 @@ the `fill` aesthetic.
       geom_col() +
       labs(y = "Total Deaths", title = "EM-DAT Earthquake Deaths by Regions")
 
-![](/home/watheletva/Projects/github.com/emdat/r_tutorials/preview/r_tutorial_1_basic_operations_and_plotting_files/figure-markdown_strict/unnamed-chunk-11-1.png)
+![](r_tutorial_1_basic_operations_and_plotting_files/figure-markdown_strict/unnamed-chunk-11-1.png)
 
 In order to be able to visualize the data in more detail, let us split
 the chart into one panel per region using
@@ -377,7 +377,7 @@ previously, which works better over free scales.
       ) +
       labs(y = "Total Deaths")
 
-![](/home/watheletva/Projects/github.com/emdat/r_tutorials/preview/r_tutorial_1_basic_operations_and_plotting_files/figure-markdown_strict/unnamed-chunk-12-1.png)
+![](r_tutorial_1_basic_operations_and_plotting_files/figure-markdown_strict/unnamed-chunk-12-1.png)
 
 We have just covered the most common manipulations applied to a
 [`dplyr`](https://dplyr.tidyverse.org/) tibble containing the EM-DAT
