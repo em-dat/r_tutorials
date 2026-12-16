@@ -15,6 +15,9 @@ data/
 *.md
 !README.md
 
+# keeping a copy of the markdown rendered output
+!preview/**/**
+
 # OS
 Thumbs.db
 .DS_Store

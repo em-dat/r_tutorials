@@ -2,8 +2,8 @@
 
 R counterparts of the [EM-DAT Python Tutorials](https://github.com/em-dat/python_tutorials).
 
-- [EM-DAT R Tutorial 1: Basic Operations and Plotting](./r_tutorial_1_basic_operations_and_plotting.ipynb)
-- [EM-DAT R Tutorial 2: Making Maps](./r_tutorial_2_making_maps.ipynb)
+- [EM-DAT R Tutorial 1: Basic Operations and Plotting](./r_tutorial_1_basic_operations_and_plotting.Rmd) [(preview)](./preview/r_tutorial_1_basic_operations_and_plotting.md)
+- [EM-DAT R Tutorial 2: Making Maps](./r_tutorial_2_making_maps.Rmd) [(preview)](./preview/r_tutorial_2_making_maps.md)
 
 >**Note:** Additional resources are available on the [EM-DAT Documentation Website](https://doc.emdat.be/docs/additional-resources-and-tutorials/)
 
@@ -11,7 +11,7 @@ R counterparts of the [EM-DAT Python Tutorials](https://github.com/em-dat/python
 
 ### 1. Install R
 
-These tutorials were written with **R 4.5.3**. Download R from [CRAN](https://cran.r-project.org/).
+These tutorials were written with **R 4.6.1**. Download R from [CRAN](https://cran.r-project.org/).
 
 ### 2. Restoring the `renv` setup
 
