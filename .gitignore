@@ -1,23 +1,22 @@
 # Data files (downloaded by the user, see README)
 data/
 
-# Cloned upstream Python tutorials (reference only)
-_source_python_tutorials/
-
-# R
+# R and knitr products
 .Rproj.user/
 .Rhistory
 .RData
 .Ruserdata
 *.Rproj
-
-# Jupyter
-.ipynb_checkpoints/
+*.html
+*.pdf
 
 # nbconvert output
 *_files/
 *.md
 !README.md
+
+# keeping a copy of the markdown rendered output
+!preview/**/**
 
 # OS
 Thumbs.db
