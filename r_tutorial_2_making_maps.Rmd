@@ -1,17 +1,13 @@
 
-
 # EM-DAT R Tutorial 2: Making Maps
 
 If you have followed the [EM-DAT R Tutorial 1](./r_tutorial_1_basic_operations_and_plotting.Rmd) or are already familiar with [`dplyr`](https://dplyr.tidyverse.org/) and [`ggplot2`](https://ggplot2.tidyverse.org/), this second tutorial will show you basic examples on how to make maps with the EM-DAT data using the [`sf`](https://r-spatial.github.io/sf/) R package.
-
 
 ## Load Packages
 
 The appropriate package versions are defined in the `renv.lock` file of the project root directory. Refer to the project README.md file for the installation instructions. After loading the packages, we set a default theme for `ggplot2` outputs. This step is not necessary but ensures consistency across plots, without the need to specify the use of `theme_minimal()` for each plot recipe.
 
-After loading the packages, we set a default theme for ggplot2 outputs. This last step is not necessary but ensures consistency across plots, without the need to specify the use of `theme_minimal()` for each output.
-
-```{r message=FALSE}
+```{r preamble, message=FALSE}
 # automatic in rstudio or positron
 # renv::activate()
 # renv::restore()
@@ -22,6 +18,9 @@ library(sf) # simple features: spatial vector data
 library(jsonlite) # parse JSON strings
 library(ggplot2) # plotting library
 set_theme(theme_minimal())
+
+# passing default values for image outputs
+knitr::opts_chunk$set(fig.width = 10, fig.height = 7)
 ```
 
 ## Creating a World Map
@@ -36,9 +35,9 @@ To create a world map, we need the EM-DAT data and a shapefile containing the co
 
 Let us load EM-DAT and filter it to make a global map of Earthquake disasters between 2000 and 2023. We calculate the number of unique identifiers (`DisNo.`) per country (`ISO`). We refer to the standard `ISO` column instead of the `Country` column of the [EM-DAT Public Table](https://doc.emdat.be/docs/data-structure-and-content/emdat-public-table/) to be able to make a join with the country shapefile.
 
-```{r}
+```{r load_emdat}
 # modify file name or path as needed
-df <- read_excel("data/260430_emdat_archive.xlsx", guess_max = Inf)
+df <- read_excel("data/260430_emdat_archive.xlsx", guess_max = 100000)
 
 eq_cnt <- df |>
   filter(
@@ -57,21 +56,26 @@ We use the [`st_read`](https://r-spatial.github.io/sf/reference/st_read.html) fu
 
 We provide the `dsn` argument, which is either a file name if located in the same directory as the running script, or a relative or absolute path, if not. In our case the shapefile with the `.shp` extension is located in the `ne_110m_admin_0_countries` folder.
 
-Since the object contains 168 attribute columns, we only keep the one we are interested in, i.e., `ISO_A3`. The `geometry` column is *sticky*: `sf` keeps it automatically through a `select`, so it does not need to be named.
+Since the object contains 168 attribute columns, we only keep the one we are interested in, i.e., the country codes `ISO_A3` and `ISO_A3_EH`. The `geometry` column is *sticky*: `sf` keeps it automatically through a `select`, so it does not need to be named.
 
 >**Note**: We display `sf` objects with [`print`](https://r-spatial.github.io/sf/reference/print.html) throughout this tutorial. This gives the standard `sf` summary, reporting the number of features, the geometry type, the bounding box, and the coordinate reference system, all of which are worth checking after loading spatial data.
 
-```{r}
+```{r load_ne0}
 ne_adm0 <- st_read(
   "data/ne_110m_admin_0_countries/ne_110m_admin_0_countries.shp", # <-- Change path if necessary
   quiet = TRUE
 )
 
-ne_adm0 <- ne_adm0 |> select(ISO_A3)
+ne_adm0 <- ne_adm0 |> select(ISO_A3, ISO_A3_EH)
 print(ne_adm0)
 ```
 
->**Important**: Above, some geometries do not have a valid ISO code and are coded `-99` instead. Below, you will see that some ISO in EM-DAT are not matched with a geometry. Beyond this basic tutorial, we advise to carefully evaluate these correspondences and non-correspondences between ISO codes and to read the [EM-DAT Documentation about ISO codes and Spatial Information in general](https://doc.emdat.be/docs/data-structure-and-content/spatial-information/).
+>**Important**: Above, some geometries do not have a valid ISO code and are coded `-99` instead in the `ISO_A3` column. Some country may not be joined correctly if we where to use those (in this case Norway and France). Beyond this basic tutorial, we advise to carefully evaluate these correspondences and non-correspondences between ISO codes and to read the [EM-DAT Documentation about ISO codes and Spatial Information in general](https://doc.emdat.be/docs/data-structure-and-content/spatial-information/).
+
+```{r iso_mismatch}
+ne_adm0_mismatch <- ne_adm0 |> filter(ISO_A3 != ISO_A3_EH)
+print(ne_adm0_mismatch)
+```
 
 
 ### Join the Two Datasets
@@ -80,11 +84,11 @@ Let us merge the two datasets with a full join, using the [`full_join`](https://
 
 >**Note**: The join keys have different names in the two tables, so we pair them with [`join_by`](https://dplyr.tidyverse.org/reference/join_by.html). Starting the pipe from `ne_adm0` matters: the result keeps the `sf` class, and stays plottable as a map.
 
-```{r}
-eq_ctn_w_geom <- ne_adm0 |>
-  full_join(eq_cnt, by = join_by(ISO_A3 == ISO))
+```{r join_ne0}
+eq_cnt_w_geom <- ne_adm0 |>
+  full_join(eq_cnt, by = join_by(ISO_A3_EH == ISO))
 
-print(eq_ctn_w_geom)
+print(eq_cnt_w_geom)
 ```
 
 ### Make the Map
@@ -93,10 +97,10 @@ To make the map, we use `ggplot2` together with the [`geom_sf`](https://ggplot2.
 
 We map the `Earthquake Count` column to the `fill` aesthetic, and use [`scale_fill_distiller`](https://ggplot2.tidyverse.org/reference/scale_brewer.html) to apply a sequential `Reds` colour palette. Countries without records are drawn in grey via the `na.value` argument.
 
-```{r}
-ggplot(eq_ctn_w_geom) +
+```{r map_eq_ne0}
+ggplot(eq_cnt_w_geom) +
   geom_sf(aes(fill = `Earthquake Count`), colour = "white", linewidth = 0.1) +
-  coord_sf(crs = 'EPSG:8857') + # Equal Earth (Greewnich) projection
+  coord_sf(crs = 'EPSG:8857') + # Equal Earth (Greenwich) projection
   scale_fill_distiller(
     palette = "Reds",
     direction = 1,
@@ -130,7 +134,7 @@ Similarly to the country map, we need a file containing the GADM geometries. GAD
 
 The file is a geopackage `.gpkg` that contains multiple layers. Let us first describe these layers with the [`st_layers`](https://r-spatial.github.io/sf/reference/st_layers.html) function.
 
-```{r}
+```{r list_jpn_gpkg_layers}
 print(st_layers("data/gadm41_JPN.gpkg"))
 ```
 
@@ -140,7 +144,7 @@ print(st_layers("data/gadm41_JPN.gpkg"))
 
 GADM ships a ready-made administrative level 1 layer, so we can load it directly. Let us keep only the identifier `GID_1` and the name `NAME_1`.
 
-```{r}
+```{r load_jpn_gpkg_adm1}
 gadm_adm1 <- st_read("data/gadm41_JPN.gpkg", layer = "ADM_ADM_1", quiet = TRUE)
 
 gadm_adm1 <- gadm_adm1 |> select(GID_1, NAME_1)
@@ -149,20 +153,21 @@ print(head(gadm_adm1))
 
 We will also generate a dictionary (as a vector of named values) to retrieve the `GID_1` from the `GID_2`, at a later stage.
 
-```{r}
+```{r load_jpn_gpkg_adm2}
 gadm_adm2 <- st_read("data/gadm41_JPN.gpkg", layer = "ADM_ADM_2", quiet = TRUE)
 
 if (any(duplicated(gadm_adm2$GID_2))) {
   warning("Duplicated keys found in GID_2 identifiers")
 }
 
+# building a dictionnary
 # applying the GID_2 value as name for each corresponding value of GID_1
 gid_2to1 <- with(gadm_adm2, setNames(GID_1, GID_2))
 ```
 
 ### Filter EM-DAT Data
 
-```{r}
+```{r select_jpn_eq}
 df_jpn <- df |>
   filter(
     ISO == "JPN",
@@ -181,11 +186,11 @@ df_jpn
 
 We create an R function, `gadm_to_admin1`, to extract the administrative level 1 identifiers from the `GADM Admin Units` column.
 
-The `GADM Admin Units` column holds a JSON array whose entries provide either a level 1 identifier (`gid_1`) or a level 2 identifier (`gid_2`). GADM identifiers are *hierarchical strings*: the level 2 identifier `JPN.19.68_2` is nested under the level 1 identifier `JPN.19_1`. We could therefore derive the parent unit by trimming the string, with no spatial lookup required.
+The `GADM Admin Units` column holds a JSON array whose entries provide either a level 1 identifier (`gid_1`) or a level 2 identifier (`gid_2`). GADM identifiers are *hierarchical strings*: the level 2 identifier `JPN.12.11_1` is nested under the level 1 identifier `JPN.12_1`. We could therefore derive the parent unit by trimming the string, with no spatial lookup required.
 
 Yet, it is still preferable to avoid string manipulation and rely on relational matches in automated settings, using the dictionary previously generated.
 
-```{r}
+```{r helper_func_gid_dict}
 #' Convert a GADM Admin Units JSON string to administrative level 1 identifiers.
 #' @param json_str A JSON string representing administrative areas, or NA.
 #' @return A character vector of unique GADM level 1 (GID_1) identifiers.
@@ -222,7 +227,7 @@ We apply the function to all elements of the `GADM Admin Units` column. Because 
 
 >**Note**: A list column holds a whole vector in each cell, so it has no fixed width and cannot be shown as an ordinary table. Below we collapse each list into a single comma-separated string purely for display; `df_jpn` itself keeps the list column, which is what the next step needs.
 
-```{r}
+```{r mutate_with_helper}
 df_jpn <- df_jpn |>
   mutate(GID_1 = lapply(`GADM Admin Units`, gadm_to_admin1))
 
@@ -238,7 +243,7 @@ This can be done by applying the [`unnest_longer`](https://tidyr.tidyverse.org/r
 
 >**Note**: Events with no administrative unit hold an empty vector and are dropped by `unnest_longer`.
 
-```{r}
+```{r agg_jpn_eq}
 count_per_adm1 <- df_jpn |>
   unnest_longer(GID_1) |>
   count(GID_1, name = "Earthquake Count")
@@ -250,7 +255,7 @@ head(count_per_adm1)
 
 In the previous case, applied a projection onto our geometries using the `coord_sf`, in the `ggplot2` call. We can also apply the reprojection to our geometries to keep it across multiple plots without the need to reapply for each map. For Japan, an appropriate choice would be [WGS 84 / UTM zone 54N (EPSG:32654)](https://epsg.io/32654).
 
-```{r}
+```{r reproj_jpn}
 reproj_gadm_adm1 <- st_transform(gadm_adm1, 'EPSG:32654')
 ```
 
@@ -258,7 +263,7 @@ reproj_gadm_adm1 <- st_transform(gadm_adm1, 'EPSG:32654')
 
 Again, we can use a join to bring the two datasets together, here on the shared `GID_1` column. We use a [`left_join`](https://dplyr.tidyverse.org/reference/mutate-joins.html) starting from the geometries, so that every prefecture is kept on the map, including those never affected.
 
-```{r}
+```{r join_jpn_eq_adm1}
 gdf_jpn_adm1_merged <- reproj_gadm_adm1 |>
   left_join(count_per_adm1, by = "GID_1")
 
@@ -267,7 +272,7 @@ print(gdf_jpn_adm1_merged)
 
 ### Make the Map
 
-```{r}
+```{r map_jpn_eq_adm1}
 ggplot(gdf_jpn_adm1_merged) +
   geom_sf(aes(fill = `Earthquake Count`), linewidth = 0.1) +
   scale_fill_distiller(

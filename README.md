@@ -11,14 +11,16 @@ R counterparts of the [EM-DAT Python Tutorials](https://github.com/em-dat/python
 
 ### 1. Install R
 
-These tutorials were written with **R 4.6.1**. Download R from [CRAN](https://cran.r-project.org/).
+These tutorials were written with **R 4.6.2**. Download R from [CRAN](https://cran.r-project.org/).
+
+On Windows, [**Rtools 4.5**](https://cran.r-project.org/bin/windows/Rtools/) is also required for some compilation steps of the environment installation.
 
 ### 2. Restoring the `renv` setup
 
 Run the following commands from an R console, in the project root directory.
 
 ```R
-renv::activate() # may be redundant when called from RStudio.renv
+renv::activate() # may be redundant when called from RStudio
 renv::restore()
 ```
 
@@ -39,7 +41,7 @@ files in a `data/` folder (git-ignored), or adjust the paths in the notebooks.
 
 ## Generating the reports
 
-The Rmarkdown notebooks are intended for interactive use from Rstudio, Positron or other R GUI environments. It is however possible to render the full html or pdf reports from the R REPL.
+The RMarkdown notebooks are intended for interactive use from Rstudio, Positron or other R GUI environments. It is however possible to render the full html or pdf reports from the R REPL. The script `generate_preview.R` can also be used to generate the preview folder.
 
 ```R
 # html rendering (default)
@@ -51,9 +53,8 @@ rmarkdown::render("r_tutorial_1_basic_operations_and_plotting.Rmd", output_forma
 rmarkdown::render("r_tutorial_2_making_maps.Rmd", output_format="pdf_document")
 
 # md_rendering
-rmarkdown::render("r_tutorial_1_basic_operations_and_plotting.Rmd", output_format="md_document", output_dir="preview")
-rmarkdown::render("r_tutorial_2_making_maps.Rmd", output_format="md_document", output_dir="preview")
-
+rmarkdown::render("r_tutorial_1_basic_operations_and_plotting.Rmd", output_format="md_document")
+rmarkdown::render("r_tutorial_2_making_maps.Rmd", output_format="md_document")
 ```
 
 ## License
